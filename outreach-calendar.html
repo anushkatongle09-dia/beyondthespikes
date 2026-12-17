@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Outreach Calendar · Beyond The Spikes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --brand-primary: #f97316;
+      --brand-text: #1f2937;
+      --brand-muted: #6b7280;
+      --brand-bg: #f3f4f6;
+      --brand-white: #ffffff;
+      --brand-border: #fed7aa;
+      --band-blue: #1d4ed8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--brand-bg);
+      color: var(--brand-text);
+      line-height: 1.5;
+    }
+    .site-top {
+      background: var(--brand-white);
+      border-bottom: 1px solid var(--brand-border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .site-top a.home-link {
+      font-weight: 600;
+      color: var(--brand-primary);
+      text-decoration: none;
+    }
+    .site-top a.home-link:hover { text-decoration: underline; }
+    .site-top .logo-link img {
+      max-height: 56px;
+      width: auto;
+      object-fit: contain;
+    }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 3.5rem;
+    }
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.25rem);
+      margin: 0 0 0.35rem;
+      text-align: center;
+      color: var(--band-blue);
+    }
+    .page-lead {
+      margin: 0 0 1.5rem;
+      text-align: center;
+      color: var(--brand-muted);
+    }
+    .calendar {
+      background: var(--brand-white);
+      border: 1px solid var(--brand-border);
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
+    }
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+    }
+    .cal-nav h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      text-align: center;
+    }
+    .cal-nav button {
+      border: 1px solid var(--brand-border);
+      background: #fff7ed;
+      color: var(--brand-text);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cal-nav button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--brand-muted);
+      padding: 0.25rem 0;
+    }
+    .cal-day {
+      min-height: 4.6rem;
+      border: 1px solid #f3f4f6;
+      border-radius: 8px;
+      padding: 0.3rem;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .cal-day.is-empty {
+      background: transparent;
+      border-color: transparent;
+    }
+    .cal-day time {
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .cal-event {
+      display: block;
+      background: var(--brand-primary);
+      color: #fff;
+      text-decoration: none;
+      border-radius: 6px;
+      padding: 0.2rem 0.3rem;
+      font-size: 0.68rem;
+      font-weight: 650;
+      line-height: 1.25;
+    }
+    .cal-event:hover { background: #ea580c; }
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.85rem;
+      color: var(--brand-muted);
+      border-top: 1px solid var(--brand-border);
+      background: var(--brand-white);
+    }
+    @media (max-width: 640px) {
+      .cal-day { min-height: 3.6rem; }
+      .cal-event { font-size: 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-top">
+    <a class="logo-link" href="index.html" aria-label="Home">
+      <img src="images/logo.png" alt="Beyond The Spikes">
+    </a>
+    <a class="home-link" href="index.html">← Back to home</a>
+  </div>
+
+  <main>
+    <h1>Community Outreach</h1>
+    <p class="page-lead">Click an event to open its photos.</p>
+    <div class="calendar">
+      <div class="cal-nav">
+        <button type="button" id="calPrev" aria-label="Previous month">←</button>
+        <h2 id="calTitle"></h2>
+        <button type="button" id="calNext" aria-label="Next month">→</button>
+      </div>
+      <div class="cal-grid" id="calGrid" role="grid" aria-label="Outreach calendar"></div>
+    </div>
+  </main>
+
+  <footer>
+    © 2026 Beyond The Spikes · All rights reserved.
+  </footer>
+
+  <script>
+    (function () {
+      var events = {
+        "2026-10-21": {
+          title: "Copley-Price Family YMCA",
+          href: "outreach-ymca.html"
+        },
+        "2026-12-16": {
+          title: "4S Ranch Library",
+          href: "outreach-4s-ranch-library.html"
+        },
+        "2027-01-02": {
+          title: "Pacific Highlands Ranch Library",
+          href: "outreach-pacific-highlands-ranch-library.html"
+        }
+      };
+      var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      var dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      var year = 2026;
+      var month = 11;
+      var title = document.getElementById("calTitle");
+      var grid = document.getElementById("calGrid");
+      var prev = document.getElementById("calPrev");
+      var next = document.getElementById("calNext");
+
+      function pad(n) { return n < 10 ? "0" + n : String(n); }
+      function key(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
+
+      function render() {
+        title.textContent = months[month] + " " + year;
+        prev.disabled = year === 2026 && month === 0;
+        next.disabled = year === 2027 && month === 11;
+        grid.innerHTML = "";
+        dows.forEach(function (name) {
+          var el = document.createElement("div");
+          el.className = "cal-dow";
+          el.textContent = name;
+          grid.appendChild(el);
+        });
+        var first = new Date(year, month, 1).getDay();
+        var days = new Date(year, month + 1, 0).getDate();
+        var i;
+        for (i = 0; i < first; i++) {
+          var blank = document.createElement("div");
+          blank.className = "cal-day is-empty";
+          grid.appendChild(blank);
+        }
+        for (i = 1; i <= days; i++) {
+          var cell = document.createElement("div");
+          cell.className = "cal-day";
+          var time = document.createElement("time");
+          time.dateTime = key(year, month, i);
+          time.textContent = String(i);
+          cell.appendChild(time);
+          var ev = events[time.dateTime];
+          if (ev) {
+            var link = document.createElement("a");
+            link.className = "cal-event";
+            link.href = ev.href;
+            link.textContent = ev.title;
+            cell.appendChild(link);
+          }
+          grid.appendChild(cell);
+        }
+      }
+
+      prev.addEventListener("click", function () {
+        if (prev.disabled) return;
+        month -= 1;
+        if (month < 0) { month = 11; year -= 1; }
+        render();
+      });
+      next.addEventListener("click", function () {
+        if (next.disabled) return;
+        month += 1;
+        if (month > 11) { month = 0; year += 1; }
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

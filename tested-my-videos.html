@@ -423,6 +423,13 @@
         <h2>Common Lunch/Dinner</h2>
         <ul class="video-thumb-grid">
           <li>
+            <button type="button" class="video-thumb" data-target="acai-bowl-video" aria-label="Acai Bowl">
+              <span class="video-thumb-label">Acai Bowl</span>
+              <img id="acaiBowlYoutubeThumb" src="" alt="">
+              <span class="video-thumb-play" aria-hidden="true">▶</span>
+            </button>
+          </li>
+          <li>
             <button type="button" class="video-thumb" data-target="cottage-cheese-chili-toast-video" aria-label="Cottage Cheese Chili Toast">
               <span class="video-thumb-label">Cottage Cheese Chili Toast</span>
               <img id="cottageCheeseChiliToastYoutubeThumb" src="" alt="">
@@ -466,6 +473,31 @@
           </li>
         </ul>
         <div class="video-category-players">
+          <div class="video-player-panel" id="acai-bowl-video" data-play-key="acai-bowl" hidden>
+            <div class="youtube-facade-wrap">
+              <div id="acaiBowlYoutubeFacade" class="youtube-facade youtube-frame youtube-frame--landscape">
+                <button type="button" class="youtube-facade-btn" id="acaiBowlYoutubePlayBtn" aria-label="Play Acai Bowl video">
+                  <img id="acaiBowlYoutubePoster" src="" alt="Acai Bowl — first frame preview">
+                  <span class="youtube-play-label">▶ Play video</span>
+                </button>
+              </div>
+              <div id="acaiBowlYoutubeEmbed" class="youtube-embed-wrap youtube-frame youtube-frame--landscape" hidden>
+                <iframe
+                  id="acaiBowlYoutubePlayer"
+                  title="Acai Bowl on YouTube"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            </div>
+            <p id="acaiBowlYoutubeLocalNote" class="youtube-facade-note" hidden>
+              For the embedded player, open this site with Live Server or GitHub Pages. You can still play via the button (opens YouTube).
+            </p>
+            <p>
+              <a class="video-file-link" href="https://youtu.be/ui-K4XOMwVU" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>
+            </p>
+          </div>
           <div class="video-player-panel" id="cottage-cheese-chili-toast-video" data-play-key="cottage-cheese-chili-toast" hidden>
             <div class="youtube-facade-wrap">
               <div id="cottageCheeseChiliToastYoutubeFacade" class="youtube-facade youtube-frame youtube-frame--portrait">
@@ -977,6 +1009,25 @@
           playKey: "high-protein-pasta",
         }),
         setupYoutubeSection({
+          videoId: "ui-K4XOMwVU",
+          watchUrl: "https://youtu.be/ui-K4XOMwVU",
+          posterId: "acaiBowlYoutubePoster",
+          thumbId: "acaiBowlYoutubeThumb",
+          posterUrls: [
+            "images/AcaiBowl_Cover.jpg",
+            "https://i.ytimg.com/vi/ui-K4XOMwVU/maxresdefault.jpg",
+            "https://i.ytimg.com/vi/ui-K4XOMwVU/sddefault.jpg",
+            "https://i.ytimg.com/vi/ui-K4XOMwVU/hqdefault.jpg",
+          ],
+          facadeId: "acaiBowlYoutubeFacade",
+          playBtnId: "acaiBowlYoutubePlayBtn",
+          embedWrapId: "acaiBowlYoutubeEmbed",
+          iframeId: "acaiBowlYoutubePlayer",
+          localNoteId: "acaiBowlYoutubeLocalNote",
+          sectionId: "acai-bowl-video",
+          playKey: "acai-bowl",
+        }),
+        setupYoutubeSection({
           videoId: "6rIztR9Dgg4",
           watchUrl: "https://youtu.be/6rIztR9Dgg4",
           posterId: "cottageCheeseChiliToastYoutubePoster",
@@ -1127,7 +1178,7 @@
         if (document.getElementById(hash)) {
           deepLinkTarget = hash;
         } else if (hash === "common-lunch-dinner") {
-          deepLinkTarget = "cottage-cheese-chili-toast-video";
+          deepLinkTarget = "acai-bowl-video";
         } else if (hash === "common-breakfast-items") {
           deepLinkTarget = "krispy-kreme-donut-video";
         } else if (hash === "misc-category") {
