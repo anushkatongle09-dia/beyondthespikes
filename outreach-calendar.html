@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Outreach Calendar · Beyond The Spikes</title>
+  <title>Upcoming · Beyond The Spikes</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     :root {
@@ -44,96 +44,52 @@
       object-fit: contain;
     }
     main {
-      max-width: 52rem;
+      max-width: 40rem;
       margin: 0 auto;
       padding: 2rem 1.25rem 3.5rem;
     }
     h1 {
       font-size: clamp(1.75rem, 4vw, 2.25rem);
-      margin: 0 0 0.35rem;
+      margin: 0 0 1.25rem;
       text-align: center;
       color: var(--band-blue);
     }
-    .page-lead {
-      margin: 0 0 1.5rem;
-      text-align: center;
-      color: var(--brand-muted);
+    .event-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
     }
-    .calendar {
+    .event-list a {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
       background: var(--brand-white);
       border: 1px solid var(--brand-border);
       border-radius: 12px;
-      padding: 1rem;
+      padding: 1rem 1.15rem;
+      text-decoration: none;
+      color: var(--brand-text);
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
     }
-    .cal-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      margin-bottom: 0.85rem;
-    }
-    .cal-nav h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      text-align: center;
-    }
-    .cal-nav button {
-      border: 1px solid var(--brand-border);
-      background: #fff7ed;
-      color: var(--brand-text);
-      border-radius: 8px;
-      padding: 0.45rem 0.75rem;
-      font: inherit;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .cal-nav button:disabled {
-      opacity: 0.4;
-      cursor: default;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-    }
-    .cal-dow {
-      text-align: center;
-      font-size: 0.75rem;
+    .event-list a:hover { border-color: var(--brand-primary); }
+    .event-list time {
       font-weight: 700;
-      color: var(--brand-muted);
-      padding: 0.25rem 0;
+      color: var(--band-blue);
+      white-space: nowrap;
     }
-    .cal-day {
-      min-height: 4.6rem;
-      border: 1px solid #f3f4f6;
-      border-radius: 8px;
-      padding: 0.3rem;
-      background: #fafafa;
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-    .cal-day.is-empty {
-      background: transparent;
-      border-color: transparent;
-    }
-    .cal-day time {
-      font-size: 0.8rem;
+    .event-list span {
       font-weight: 600;
+      text-align: right;
     }
-    .cal-event {
-      display: block;
-      background: var(--brand-primary);
-      color: #fff;
-      text-decoration: none;
-      border-radius: 6px;
-      padding: 0.2rem 0.3rem;
-      font-size: 0.68rem;
-      font-weight: 650;
-      line-height: 1.25;
+    .empty {
+      margin: 0;
+      text-align: center;
+      color: var(--brand-muted);
     }
-    .cal-event:hover { background: #ea580c; }
     footer {
       text-align: center;
       padding: 1.25rem;
@@ -142,9 +98,13 @@
       border-top: 1px solid var(--brand-border);
       background: var(--brand-white);
     }
-    @media (max-width: 640px) {
-      .cal-day { min-height: 3.6rem; }
-      .cal-event { font-size: 0.6rem; }
+    @media (max-width: 520px) {
+      .event-list a {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.25rem;
+      }
+      .event-list span { text-align: left; }
     }
   </style>
 </head>
@@ -157,16 +117,9 @@
   </div>
 
   <main>
-    <h1>Community Outreach</h1>
-    <p class="page-lead">Click an event to open its photos.</p>
-    <div class="calendar">
-      <div class="cal-nav">
-        <button type="button" id="calPrev" aria-label="Previous month">←</button>
-        <h2 id="calTitle"></h2>
-        <button type="button" id="calNext" aria-label="Next month">→</button>
-      </div>
-      <div class="cal-grid" id="calGrid" role="grid" aria-label="Outreach calendar"></div>
-    </div>
+    <h1>Upcoming</h1>
+    <ul class="event-list" id="eventList"></ul>
+    <p class="empty" id="emptyNote" hidden>No upcoming events.</p>
   </main>
 
   <footer>
@@ -175,83 +128,47 @@
 
   <script>
     (function () {
-      var events = {
-        "2026-10-21": {
-          title: "Copley-Price Family YMCA",
-          href: "outreach-ymca.html"
-        },
-        "2026-12-16": {
-          title: "4S Ranch Library",
-          href: "outreach-4s-ranch-library.html"
-        },
-        "2027-01-02": {
-          title: "Pacific Highlands Ranch Library",
-          href: "outreach-pacific-highlands-ranch-library.html"
-        }
-      };
-      var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-      var dows = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      var year = 2026;
-      var month = 11;
-      var title = document.getElementById("calTitle");
-      var grid = document.getElementById("calGrid");
-      var prev = document.getElementById("calPrev");
-      var next = document.getElementById("calNext");
-
-      function pad(n) { return n < 10 ? "0" + n : String(n); }
-      function key(y, m, d) { return y + "-" + pad(m + 1) + "-" + pad(d); }
-
-      function render() {
-        title.textContent = months[month] + " " + year;
-        prev.disabled = year === 2026 && month === 0;
-        next.disabled = year === 2027 && month === 11;
-        grid.innerHTML = "";
-        dows.forEach(function (name) {
-          var el = document.createElement("div");
-          el.className = "cal-dow";
-          el.textContent = name;
-          grid.appendChild(el);
-        });
-        var first = new Date(year, month, 1).getDay();
-        var days = new Date(year, month + 1, 0).getDate();
-        var i;
-        for (i = 0; i < first; i++) {
-          var blank = document.createElement("div");
-          blank.className = "cal-day is-empty";
-          grid.appendChild(blank);
-        }
-        for (i = 1; i <= days; i++) {
-          var cell = document.createElement("div");
-          cell.className = "cal-day";
-          var time = document.createElement("time");
-          time.dateTime = key(year, month, i);
-          time.textContent = String(i);
-          cell.appendChild(time);
-          var ev = events[time.dateTime];
-          if (ev) {
-            var link = document.createElement("a");
-            link.className = "cal-event";
-            link.href = ev.href;
-            link.textContent = ev.title;
-            cell.appendChild(link);
-          }
-          grid.appendChild(cell);
-        }
+      var events = [
+        { date: "2026-10-21", title: "Copley-Price Family YMCA", href: "outreach-ymca.html" },
+        { date: "2026-12-16", title: "4S Ranch Library", href: "outreach-4s-ranch-library.html" },
+        { date: "2027-01-02", title: "Pacific Highlands Ranch Library", href: "outreach-pacific-highlands-ranch-library.html" },
+        { date: "2027-03-14", title: "Pacific Highlands Ranch Library", href: "outreach-pacific-highlands-ranch-library.html" }
+      ];
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var list = document.getElementById("eventList");
+      var empty = document.getElementById("emptyNote");
+      var upcoming = events.filter(function (event) {
+        var parts = event.date.split("-");
+        var day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        day.setHours(0, 0, 0, 0);
+        return day.getTime() >= today.getTime();
+      });
+      if (!upcoming.length) {
+        empty.hidden = false;
+        return;
       }
-
-      prev.addEventListener("click", function () {
-        if (prev.disabled) return;
-        month -= 1;
-        if (month < 0) { month = 11; year -= 1; }
-        render();
+      upcoming.forEach(function (event) {
+        var parts = event.date.split("-");
+        var day = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        var item = document.createElement("li");
+        var link = document.createElement("a");
+        link.href = event.href;
+        var time = document.createElement("time");
+        time.dateTime = event.date;
+        time.textContent = day.toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric"
+        });
+        var name = document.createElement("span");
+        name.textContent = event.title;
+        link.appendChild(time);
+        link.appendChild(name);
+        item.appendChild(link);
+        list.appendChild(item);
       });
-      next.addEventListener("click", function () {
-        if (next.disabled) return;
-        month += 1;
-        if (month > 11) { month = 0; year += 1; }
-        render();
-      });
-      render();
     })();
   </script>
 </body>
